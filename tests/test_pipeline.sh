@@ -29,5 +29,9 @@ assert names == sorted(["health_potion", "iron_sword", "gold_coin", "gem", "appl
 for n, fr in atlas["frames"].items():
     r = fr["frame"]
     assert r["x"] + r["w"] <= sheet.width and r["y"] + r["h"] <= sheet.height, n
+simple = json.load(open(f"{out}/items.frames.json"))
+assert simple["image"] == "items.png"
+assert {n: fr["frame"] for n, fr in atlas["frames"].items()} == simple["frames"], "frames.json 좌표 불일치"
+assert all(set(v) == {"x", "y", "w", "h"} for v in simple["frames"].values())
 print(f"OK: {len(names)}개 아이콘 검증 통과 -> {names}")
 PY

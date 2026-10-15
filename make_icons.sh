@@ -15,4 +15,4 @@ python3 pipeline/asset_post.py key   --in "$OUT/raw"   --out "$OUT/keyed" --size
 python3 pipeline/asset_post.py pixel --in "$OUT/keyed" --out "$OUT/64" --res 64 --res-canvas --palette "$PALETTE" \
         --outline "$OUTLINE" --clean --preview 8 --preview-dir "$OUT/preview_x8"
 python3 pipeline/asset_post.py sheet --in "$OUT/64" --out "$OUT/items.png" --cols 8
-echo "완료: $OUT/64 (64px 개별), $OUT/preview_x8 (확인용 8배), $OUT/items.png + items.json (Phaser/PixiJS 아틀라스)"
+echo "완료: $OUT/64 (64px 개별), $OUT/preview_x8 (확인용 8배), $OUT/items.png + items.json (Phaser/PixiJS) + items.frames.json (단순 좌표)"

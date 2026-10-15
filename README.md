@@ -1,4 +1,4 @@
-# pixel-asset-pipeline
+# game-art-pipeline
 
 AI 이미지 생성(Gemini / GPT)으로 **톤이 통일된 64px 픽셀아트 게임 아이콘**을 뽑고,
 **Phaser / PixiJS**에서 바로 읽는 아틀라스로 내보내는 파이프라인입니다.
@@ -35,7 +35,8 @@ REF=out/base/raw/001_health_potion.png ./make_icons.sh prompts/items.txt out/ico
 |---|---|
 | `64/` | 게임용 64×64 PNG (투명 배경, 팔레트 색만 사용) |
 | `preview_x8/` | 확인용 8배 확대본 |
-| `items.png` + `items.json` | Phaser/PixiJS 아틀라스 |
+| `items.png` + `items.json` | Phaser/PixiJS 아틀라스 (TexturePacker JSON Hash) |
+| `items.frames.json` | 단순 좌표 `{image, frames:{name:{x,y,w,h}}}` (puzzle-a 규약) |
 
 ### 프롬프트 파일 형식 (`prompts/items.txt`)
 
@@ -56,6 +57,17 @@ iron_sword    | iron short sword
 | `OUTLINE` | `181425` | 실루엣 바깥 1px 외곽선 색 |
 | `SKIP_GEN` | 없음 | `1`이면 생성 건너뛰고 `$OUT/raw`로 후처리만 |
 
+## 결과물 규약 (puzzle-a 등 소비 측)
+
+생성 도구는 이 저장소에만 두고, 게임 쪽은 **결과물만** 가져갑니다.
+
+- 시트 PNG 1장 + 좌표 JSON
+- 64×64 픽셀아트, 투명 배경(알파 0/255만), 공용 팔레트 고정(`palettes/`), 실루엣 바깥 1px 외곽선
+- 좌표 JSON은 두 가지를 함께 출력 (좌표값 동일, 테스트로 일치 검증):
+  - `items.frames.json` — `{"image": "items.png", "frames": {"health_potion": {"x":2,"y":2,"w":64,"h":64}, ...}}`
+  - `items.json` — 같은 좌표를 TexturePacker JSON Hash로 (`frames.<name>.frame`)
+- 프레임 사이 2px 여백 (확대 시 옆 프레임 번짐 방지). 프레임 키 = `prompts/*.txt`의 이름
+
 ## 게임 엔진에서 쓰기
 
 `items.png` + `items.json`은 TexturePacker **JSON Hash** 형식입니다.
@@ -74,7 +86,7 @@ const sheet = await PIXI.Assets.load("items.json");
 const sprite = new PIXI.Sprite(sheet.textures["health_potion"]);
 ```
 
-데모: `demo/phaser.html`, `demo/pixi.html` (인벤토리 그리드 + 마우스 오버 시 이름 표시)
+데모 (**완성**, Playwright로 두 엔진 모두 로드·렌더 확인): `demo/phaser.html`, `demo/pixi.html` — 인벤토리 그리드 + 마우스 오버 시 이름 표시
 
 ```bash
 cd demo && python3 -m http.server 8000
@@ -103,11 +115,13 @@ demo/                    Phaser / PixiJS 데모
 ./tests/test_pipeline.sh
 ```
 더미 입력(AI 출력처럼 격자 어긋남·블러·노이즈·마젠타 배경)으로 후처리를 돌리고,
-64×64 / 알파 0·255 / 팔레트 외 색 없음 / 마젠타 잔여 없음 / 아틀라스 JSON 정합성을 확인합니다.
+64×64 / 알파 0·255 / 팔레트 외 색 없음 / 마젠타 잔여 없음 / 아틀라스 JSON 정합성 / frames.json 좌표 일치를 확인합니다.
+> 실제 Gemini 생성 결과로는 아직 검증되지 않았습니다 (키가 있는 환경에서 첫 실행 후 확인 필요).
 
 ## 알려진 한계
 
 - **팔레트 고정 = 팔레트에 없는 색은 근사색으로 바뀜.** 예: ENDESGA 32엔 진한 보라가 없어 보라 보석이 분홍으로 감. 게임에 맞는 팔레트를 먼저 정하세요.
+- 노란색 계열 경계에서 마젠타 배경을 뺄 때 붉은 점이 몇 개 남을 수 있음 (외곽선이 있는 스타일이면 대부분 가려짐).
 - AI가 그린 "픽셀"의 격자가 64px 격자와 안 맞으면 일부 면에 점무늬(두 색이 섞임)가 생길 수 있음.
 - 같은 캐릭터의 애니메이션 프레임은 AI로 일관되게 뽑기 어려움 → 아이템·타일·초상화 등 단일 컷 위주로 사용 권장.
 - 무료/유료 및 상업적 이용 조건은 생성 엔진 약관을 확인하세요.

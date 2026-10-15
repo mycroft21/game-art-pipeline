@@ -4,7 +4,8 @@
 하위 명령:
   key    단색 배경(기본: 모서리 색 자동 감지, 권장 #FF00FF)을 투명하게 만들고, 여백 자르고, 정사각형 캔버스에 맞춤
   pixel  픽셀아트화: 지정 해상도로 축소 + 공용 팔레트로 색 수 제한 (모든 에셋이 같은 팔레트 사용)
-  sheet  여러 이미지를 아틀라스 PNG + JSON(TexturePacker JSON Hash: Phaser/PixiJS 호환)으로 묶음
+  sheet  여러 이미지를 아틀라스 PNG + JSON(TexturePacker JSON Hash: Phaser/PixiJS 호환)
+         + .frames.json({frames:{name:{x,y,w,h}}} 단순 좌표)으로 묶음
 
 예시:
   python3 asset_post.py key   --in raw/   --out keyed/  --size 512
@@ -152,10 +153,15 @@ def cmd_sheet(a):
     sheet.save(a.out)
     meta = os.path.splitext(a.out)[0] + ".json"
     with open(meta, "w") as f:
-        json.dump({"frames": frames, "meta": {"app": "pixel-asset-pipeline", "version": "1.0",
+        json.dump({"frames": frames, "meta": {"app": "game-art-pipeline", "version": "1.0",
                    "image": os.path.basename(a.out), "format": "RGBA8888",
                    "size": {"w": w, "h": h}, "scale": "1"}}, f, indent=2)
-    print(f"저장: {os.path.abspath(a.out)} / {os.path.abspath(meta)} ({len(frames)} frames)")
+    # 단순 좌표 형식 (puzzle-a 규약): {"image", "frames": {name: {x, y, w, h}}}
+    simple = os.path.splitext(a.out)[0] + ".frames.json"
+    with open(simple, "w") as f:
+        json.dump({"image": os.path.basename(a.out),
+                   "frames": {n: fr["frame"] for n, fr in frames.items()}}, f, indent=2)
+    print(f"저장: {os.path.abspath(a.out)} / {os.path.abspath(meta)} / {os.path.abspath(simple)} ({len(frames)} frames)")
 
 
 if __name__ == "__main__":

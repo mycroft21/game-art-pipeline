@@ -1,4 +1,4 @@
-# pixel-asset-pipeline — Claude 작업 안내
+# game-art-pipeline — Claude 작업 안내
 
 게임용 64px 픽셀아트 아이콘을 AI로 생성하고 Phaser/PixiJS 아틀라스로 내보내는 레포. 사용자와는 한국어로 대화.
 
@@ -11,7 +11,8 @@
 1. 기준 아이콘이 없으면: `prompts/base.txt`에 1줄 → `SEED=n ./make_icons.sh prompts/base.txt out/base` → 사용자에게 `out/base/preview_x8/` 보여주고 확정받기
 2. 전체 생성: `REF=<확정된 raw 이미지> ./make_icons.sh prompts/items.txt out/icons`
 3. 결과 확인: `out/icons/preview_x8/*.png`를 직접 열어보고 이상한 것(배경 잔여, 잘림, 다른 화풍)은 해당 줄만 재생성
-4. 엔진용 결과물: `out/icons/items.png` + `items.json` (프레임 키 = items.txt의 이름)
+4. 엔진용 결과물: `out/icons/items.png` + `items.json`(Phaser/PixiJS) + `items.frames.json`(puzzle-a 규약 `{frames:{name:{x,y,w,h}}}`). 프레임 키 = items.txt의 이름
+   - puzzle-a는 결과물만 가져감. 결과물 형식을 바꾸면 README의 '결과물 규약'과 테스트도 같이 수정
 
 생성 없이 목록만 확인: `python3 pipeline/gen_image.py gemini --batch prompts/items.txt --dry-run`
 
