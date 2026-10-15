@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PixiJS 인벤토리 데모</title>
+<style>html,body{margin:0;background:#181425;display:flex;justify-content:center;align-items:center;height:100vh}</style>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.5.2/dist/pixi.min.js"></script>
+</head>
+<body>
+<script>
+const ATLAS = new URLSearchParams(location.search).get("atlas") || "assets/items";
+const SLOT = 64, SCALE = 2, GAP = 8, COLS = 4;
+
+(async () => {
+  PIXI.TextureSource.defaultOptions.scaleMode = "nearest";   // 픽셀아트 선명하게
+  const sheet = await PIXI.Assets.load(`${ATLAS}.json`);       // TexturePacker JSON Hash
+  const names = Object.keys(sheet.textures).sort();
+  const size = SLOT * SCALE, step = size + GAP, rows = Math.ceil(names.length / COLS);
+
+  const app = new PIXI.Application();
+  await app.init({ width: GAP + COLS * step, height: GAP + rows * step + 32, background: "#181425", antialias: false });
+  document.body.appendChild(app.canvas);
+
+  const label = new PIXI.Text({ text: "", style: { fontFamily: "monospace", fontSize: 16, fill: "#ead4aa" } });
+  label.position.set(GAP, app.screen.height - 28);
+  app.stage.addChild(label);
+
+  names.forEach((name, i) => {
+    const x = GAP + (i % COLS) * step, y = GAP + Math.floor(i / COLS) * step;
+    const slot = new PIXI.Graphics().rect(x, y, size, size).fill(0x262b44).stroke({ width: 2, color: 0x3a4466 });
+    const icon = new PIXI.Sprite(sheet.textures[name]);
+    icon.anchor.set(0.5); icon.position.set(x + size / 2, y + size / 2); icon.scale.set(SCALE);
+    icon.eventMode = "static"; icon.cursor = "pointer";
+    icon.on("pointerover", () => { icon.scale.set(SCALE * 1.1); label.text = name; });
+    icon.on("pointerout", () => { icon.scale.set(SCALE); label.text = ""; });
+    app.stage.addChild(slot, icon);
+  });
+  window.__frames = names;  // 자동 테스트용
+})();
+</script>
+</body>
+</html>

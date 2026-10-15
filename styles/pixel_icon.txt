@@ -1,0 +1,5 @@
+Pixel art RPG inventory item icon, designed to be downscaled to a 64x64 sprite.
+Chunky, clearly visible square pixels on a strict grid, crisp hard edges, no anti-aliasing, no blur, no gradients.
+Limited palette of about 16 colors, 1px dark outline around the silhouette, simple 2-3 step cel shading, light source from top-left.
+Single item only, centered, slight 3/4 angle, the item fills about 80% of the frame, strong readable silhouette.
+Isolated on a solid flat pure magenta (#FF00FF) background, no ground shadow, no frame, no text, no watermark.

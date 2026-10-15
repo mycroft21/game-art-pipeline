@@ -1,0 +1,4 @@
+RPG inventory item icon, stylized hand-painted look, thick dark outline, 
+strong readable silhouette at small size, light source from top-left, 
+single item only, centered, slight 3/4 angle, 
+isolated on a solid pure magenta (#FF00FF) background, no frame, no text, no watermark.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Phaser 인벤토리 데모</title>
+<style>html,body{margin:0;background:#181425;display:flex;justify-content:center;align-items:center;height:100vh}</style>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+<script>
+// 아틀라스 경로는 ?atlas=assets/items 로 바꿀 수 있음 (확장자 제외, .png/.json 쌍)
+const ATLAS = new URLSearchParams(location.search).get("atlas") || "assets/items";
+const SLOT = 64, SCALE = 2, GAP = 8, COLS = 4;
+
+class Inventory extends Phaser.Scene {
+  preload() { this.load.atlas("items", `${ATLAS}.png`, `${ATLAS}.json`); }
+  create() {
+    const names = this.textures.get("items").getFrameNames().sort();
+    const size = SLOT * SCALE, step = size + GAP;
+    const rows = Math.ceil(names.length / COLS);
+    this.scale.resize(GAP + COLS * step, GAP + rows * step + 32);  // 아이콘 개수에 맞춰 캔버스 높이 조정
+    const label = this.add.text(GAP, this.scale.height - 28, "", { fontFamily: "monospace", fontSize: "16px", color: "#ead4aa" });
+    names.forEach((name, i) => {
+      const x = GAP + (i % COLS) * step + size / 2, y = GAP + Math.floor(i / COLS) * step + size / 2;
+      this.add.rectangle(x, y, size, size, 0x262b44).setStrokeStyle(2, 0x3a4466);
+      const icon = this.add.image(x, y, "items", name).setScale(SCALE).setInteractive();
+      icon.on("pointerover", () => { icon.setScale(SCALE * 1.1); label.setText(name); });
+      icon.on("pointerout", () => { icon.setScale(SCALE); label.setText(""); });
+    });
+    window.__frames = names;  // 자동 테스트용
+  }
+}
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  width: GAP + COLS * (SLOT * SCALE + GAP),
+  height: 200,
+  backgroundColor: "#181425",
+  pixelArt: true,          // 픽셀아트: nearest 필터, 안티앨리어싱 끔
+  scene: Inventory,
+});
+</script>
+</body>
+</html>

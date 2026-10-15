@@ -1,0 +1,4 @@
+16-bit pixel art game sprite, clean readable silhouette, limited palette, 
+1px dark outline, flat shading with 2-3 tone cel steps, light source from top-left, 
+front three-quarter view, single object only, centered, full body visible, 
+isolated on a solid pure magenta (#FF00FF) background, no shadow on background, no text, no watermark.
